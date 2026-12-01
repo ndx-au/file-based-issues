@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+
+# Local workstation files
+.DS_Store
+Thumbs.db
