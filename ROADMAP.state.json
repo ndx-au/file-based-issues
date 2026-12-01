@@ -3,10 +3,10 @@
   "repository": "ndx-au/file-based-issues",
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
-  "roadmap_sha256": "6f61949ea3927b13c8b3ab1ac4f567341558c0b5d292f949e83af0c6edfe09ca",
-  "reconciled_at": "2026-12-01T08:28:27Z",
+  "roadmap_sha256": "24936fdb32d0c31dc5d72508cd115e17f580a1e416061c5f22df66a6b8ec5fc3",
+  "reconciled_at": "2026-12-01T08:35:57Z",
   "fetch_complete": true,
-  "notes": "Independent P02 verification Pass 1 is PHASE_CLEAN at eca8820b1db740751cfd95959d356ffb7c543998. P02-S01 (#5) and P02-S02 (#6) are CLOSED COMPLETED. P02-S02 depended on P02-S01. Complete fetch of issues #1–#6 and their comments. No other issues exist. P00 and P01 stay CLOSED COMPLETED. P03–P05 remain unmapped and unplanned. phase-fix-P02.md was absent.",
+  "notes": "P03 workslices composed. P03-S01 (#7) and P03-S02 (#8) are OPEN with no comments. P03-S02 depends on P03-S01. No cycles. Complete fetch of issues #1–#8 and their comments. No other issues exist. P00–P02 stay CLOSED COMPLETED. origin/main 103e4899942b77604f50b09653569a60e1ac4970 records P02 PHASE_CLEAN and was not reopened. P04–P05 remain unmapped and unplanned.",
   "anomalies": {
     "missing_mappings": [],
     "closures_lacking_evidence": [],
@@ -124,11 +124,38 @@
     {
       "id": "P03",
       "milestone": "M0",
-      "mapped": false,
+      "mapped": true,
       "complete": false,
-      "unplanned": true,
-      "required_slices": [],
-      "slices": []
+      "unplanned": false,
+      "required_slices": ["P03-S01", "P03-S02"],
+      "slices": [
+        {
+          "id": "P03-S01",
+          "issue": 7,
+          "url": "https://github.com/ndx-au/file-based-issues/issues/7",
+          "title": "[P03-S01] Roll back a multi-bundle restore when the later publish fails",
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T08:35:32Z",
+          "depends_on": [],
+          "comments": 0,
+          "verification": null,
+          "blocking": null
+        },
+        {
+          "id": "P03-S02",
+          "issue": 8,
+          "url": "https://github.com/ndx-au/file-based-issues/issues/8",
+          "title": "[P03-S02] --restore exits 1 on a second-bundle failure and a later restore returns both",
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T08:35:26Z",
+          "depends_on": ["P03-S01"],
+          "comments": 0,
+          "verification": null,
+          "blocking": null
+        }
+      ]
     },
     {
       "id": "P04",

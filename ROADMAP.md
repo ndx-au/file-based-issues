@@ -79,7 +79,12 @@ An adopter reading the copied files sees the non-goals and an acceptance section
 - **Milestone and entry conditions** — M0. Depends on P02 so archive publishing changes land in order in `.issues/do.py`.
 - **Outcome and scope** — `python3 .issues/do.py --restore id-a,id-b` either restores every requested ID or leaves the board and the bundles as they were when the command started. A failure while publishing the second monthly bundle must not leave the first ID live and removed from its bundle. Covers the audit's partial-restore finding.
 - **Exit gates** — Archive two issues into two different `YYYY-MM.bz2` bundles, then force the second publish to fail. Both issues stay archived, neither file is in a stage folder, and the command exits 1. A second, unmodified restore returns both issues to their original stages and removes them from the bundles. **Known-bad control:** the forced second-publish failure is the control. If the first issue is live after that failure, the gate fails.
-- **Workslice mappings** — Unmapped. Compose at phase entry.
+- **Workslice mappings** — composed 2026-12-01. P03-S02 depends on P03-S01. No cycles. P02 is already closed on origin/main at `103e4899942b77604f50b09653569a60e1ac4970` and is not an open blocker.
+
+| ID | Outcome | Depends on | Issue |
+| --- | --- | --- | --- |
+| P03-S01 | A failed second-bundle publish leaves both issues archived and neither file in a stage folder | — | [#7](https://github.com/ndx-au/file-based-issues/issues/7) |
+| P03-S02 | `--restore` exits 1 on that failure; a later restore returns both issues and removes them from the bundles | P03-S01 | [#8](https://github.com/ndx-au/file-based-issues/issues/8) |
 
 ### P04 — The copied files state the non-goals and the acceptance section
 
