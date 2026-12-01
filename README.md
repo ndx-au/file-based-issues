@@ -4,6 +4,18 @@ A project issue tracker made of Markdown files. In `.issues/doing/export-notes.m
 
 The board lives alongside the project, so you can read it in an editor and review issue changes with the code they describe. It works offline with Python 3.9+ and the standard library.
 
+## Non-goals
+
+The board is Markdown files and `python3 .issues/do.py`. It does not grow into another tracker.
+
+- There is no web UI, terminal UI, MCP server, or hosted tracker.
+- There is no database, including SQLite or Dolt, and no third-party package.
+- There is no import or export for GitHub, GitLab, or any other tracker.
+- This board is not the store for NDX workslices. NDX delivery stays on GitHub issues.
+- There is no search, no comments, no milestones, and no labels as a query language.
+
+Front matter is the small subset `do.py` parses: the keys in `_template.md`, plus one line for each extra key. It is not full YAML. There is no general YAML parser.
+
 ## Adopt it
 
 1. Copy the [`.issues/` directory](.issues/) into the target project root. Include the script, options, template, both guides, and the `.keep` files in `inbox/`, `backlog/`, `doing/`, and `done/`.
@@ -35,6 +47,14 @@ By default, each command checks whether more than 40 eligible issues remain in `
 
 Run `python3 -m unittest discover -s tests -v` from this repository's root. To use the same suite in an adopting project, copy [the test file](tests/test_issue_board.py) into a top-level `tests/` directory beside `.issues/`.
 
+## Development
+
+Delivery follows [AGENTS.md](AGENTS.md), [ROADMAP.md](ROADMAP.md), and the append-only [progress log](.progress/README.md).
+
 ## License
 
 [Apache License 2.0](LICENSE).
+
+## Attribution
+
+The bundled dotProgress specification and optional agent integration come from upstream revision `64c6d08`. Its MIT notice covers those materials. [Progress specification](.progress/README.md) · [Upstream](https://github.com/ndx-au/dotProgress) · [License](.progress/LICENSE)
