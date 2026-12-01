@@ -4,9 +4,9 @@
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
   "roadmap_sha256": "24936fdb32d0c31dc5d72508cd115e17f580a1e416061c5f22df66a6b8ec5fc3",
-  "reconciled_at": "2026-12-01T08:49:19Z",
+  "reconciled_at": "2026-12-01T08:57:40Z",
   "fetch_complete": true,
-  "notes": "P03 workslices executed. P03-S01 (#7) and P03-S02 (#8) are CLOSED COMPLETED. P03-S02 depended on P03-S01. Complete fetch of issues #1–#8 and their comments. No other issues exist. P00–P02 stay CLOSED COMPLETED. origin/main e7916e32b6043d2a55c94cf34dbb73feca997476 records the rollback and the --restore gate. An independent verifier has not run. P04–P05 remain unmapped and unplanned.",
+  "notes": "Independent Pass 1 verified P03 clean. Reviewed origin/main 8b1b8cdd7e964090c86e09068ae6c50191fb268a. Product .issues/do.py matches e7916e32b6043d2a55c94cf34dbb73feca997476 and is unchanged after that commit. P03-S01 (#7) and P03-S02 (#8) stay CLOSED COMPLETED. Complete fetch of issues #1–#8. No other issues exist. P00–P02 stay CLOSED COMPLETED. P04–P05 remain unmapped and unplanned. phase-fix-P03.md was absent.",
   "anomalies": {
     "missing_mappings": [],
     "closures_lacking_evidence": [],
@@ -136,10 +136,10 @@
           "title": "[P03-S01] Roll back a multi-bundle restore when the later publish fails",
           "state": "CLOSED",
           "state_reason": "COMPLETED",
-          "updated_at": "2026-12-01T08:49:07Z",
+          "updated_at": "2026-12-01T08:57:15Z",
           "depends_on": [],
-          "comments": 1,
-          "verification": "https://github.com/ndx-au/file-based-issues/issues/7#issuecomment-7305824131",
+          "comments": 2,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/7#issuecomment-7306007978",
           "blocking": null
         },
         {
@@ -149,10 +149,10 @@
           "title": "[P03-S02] --restore exits 1 on a second-bundle failure and a later restore returns both",
           "state": "CLOSED",
           "state_reason": "COMPLETED",
-          "updated_at": "2026-12-01T08:49:09Z",
+          "updated_at": "2026-12-01T08:57:16Z",
           "depends_on": ["P03-S01"],
-          "comments": 1,
-          "verification": "https://github.com/ndx-au/file-based-issues/issues/8#issuecomment-7305824706",
+          "comments": 2,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/8#issuecomment-7306008465",
           "blocking": null
         }
       ]
