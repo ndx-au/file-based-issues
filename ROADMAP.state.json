@@ -4,9 +4,9 @@
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
   "roadmap_sha256": "6f61949ea3927b13c8b3ab1ac4f567341558c0b5d292f949e83af0c6edfe09ca",
-  "reconciled_at": "2026-12-01T08:21:01Z",
+  "reconciled_at": "2026-12-01T08:28:27Z",
   "fetch_complete": true,
-  "notes": "P02 workslices executed. P02-S01 (#5) and P02-S02 (#6) are CLOSED COMPLETED. P02-S02 depended on P02-S01. Complete fetch of issues #1–#6 and their comments. No other issues exist. P00 and P01 stay CLOSED COMPLETED. P03–P05 remain unmapped and unplanned.",
+  "notes": "Independent P02 verification Pass 1 is PHASE_CLEAN at eca8820b1db740751cfd95959d356ffb7c543998. P02-S01 (#5) and P02-S02 (#6) are CLOSED COMPLETED. P02-S02 depended on P02-S01. Complete fetch of issues #1–#6 and their comments. No other issues exist. P00 and P01 stay CLOSED COMPLETED. P03–P05 remain unmapped and unplanned. phase-fix-P02.md was absent.",
   "anomalies": {
     "missing_mappings": [],
     "closures_lacking_evidence": [],
@@ -100,10 +100,10 @@
           "title": "[P02-S01] Delete a stale archive temp file under the board lock",
           "state": "CLOSED",
           "state_reason": "COMPLETED",
-          "updated_at": "2026-12-01T08:20:37Z",
+          "updated_at": "2026-12-01T08:28:17Z",
           "depends_on": [],
-          "comments": 1,
-          "verification": "https://github.com/ndx-au/file-based-issues/issues/5#issuecomment-7305188080",
+          "comments": 2,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/5#issuecomment-7305360975",
           "blocking": null
         },
         {
@@ -113,10 +113,10 @@
           "title": "[P02-S02] --list exits 0 after a stale archive temp and still rejects notes.txt",
           "state": "CLOSED",
           "state_reason": "COMPLETED",
-          "updated_at": "2026-12-01T08:20:39Z",
+          "updated_at": "2026-12-01T08:28:19Z",
           "depends_on": ["P02-S01"],
-          "comments": 1,
-          "verification": "https://github.com/ndx-au/file-based-issues/issues/6#issuecomment-7305191178",
+          "comments": 2,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/6#issuecomment-7305361666",
           "blocking": null
         }
       ]
