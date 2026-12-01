@@ -460,6 +460,42 @@ class IssueBoardTests(unittest.TestCase):
         self.assertFalse(bundles["id-a"].exists())
         self.assertFalse(bundles["id-b"].exists())
 
+    def test_restore_cli_second_bundle_failure_keeps_both_archived(self):
+        original, bundles, before = self._archive_two_months()
+        calls, wrapped = self._fail_second_write_archive()
+        out = io.StringIO()
+        err = io.StringIO()
+        with mock.patch.object(do, "write_archive", wrapped):
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = do.main(["--restore", "id-a,id-b"], root=self.root)
+        self.assertEqual(code, 1)
+        self.assertEqual(out.getvalue(), "")
+        self.assertEqual(err.getvalue(), "disk full\n")
+        self.assertEqual(calls["n"], 2)
+        self.assertFalse((self.root / "done" / "id-a.md").exists())
+        self.assertFalse((self.root / "backlog" / "id-b.md").exists())
+        self.assertEqual(bundles["id-a"].read_bytes(), before["id-a"])
+        self.assertEqual(bundles["id-b"].read_bytes(), before["id-b"])
+        index, errors = do.scan_archives(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(index["id-a"], "_archive/2026-11.bz2")
+        self.assertEqual(index["id-b"], "_archive/2026-12.bz2")
+        out = io.StringIO()
+        err = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = do.main(["--restore", "id-a,id-b"], root=self.root)
+        self.assertEqual(code, 0, err.getvalue())
+        self.assertEqual(err.getvalue(), "")
+        self.assertEqual(
+            out.getvalue(),
+            "_archive/2026-11.bz2 -> done/id-a.md\n"
+            "_archive/2026-12.bz2 -> backlog/id-b.md\n",
+        )
+        self.assertEqual((self.root / "done" / "id-a.md").read_bytes(), original["id-a"])
+        self.assertEqual((self.root / "backlog" / "id-b.md").read_bytes(), original["id-b"])
+        self.assertFalse(bundles["id-a"].exists())
+        self.assertFalse(bundles["id-b"].exists())
+
     def test_archive_unlink_failure_keeps_remaining_issues_live(self):
         for name in ("one", "two"):
             do.create_issue(self.root, f"done/{name}", name)
