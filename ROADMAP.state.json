@@ -4,9 +4,9 @@
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
   "roadmap_sha256": "6f61949ea3927b13c8b3ab1ac4f567341558c0b5d292f949e83af0c6edfe09ca",
-  "reconciled_at": "2026-12-01T08:12:44Z",
+  "reconciled_at": "2026-12-01T08:21:01Z",
   "fetch_complete": true,
-  "notes": "P02 workslices composed. P02-S01 (#5) and P02-S02 (#6) are OPEN with no comments and no closure reason. P02-S02 depends on P02-S01. Complete fetch of issues #1–#6 and their comments. No other issues exist. P00 and P01 stay CLOSED COMPLETED. P03–P05 remain unmapped and unplanned.",
+  "notes": "P02 workslices executed. P02-S01 (#5) and P02-S02 (#6) are CLOSED COMPLETED. P02-S02 depended on P02-S01. Complete fetch of issues #1–#6 and their comments. No other issues exist. P00 and P01 stay CLOSED COMPLETED. P03–P05 remain unmapped and unplanned.",
   "anomalies": {
     "missing_mappings": [],
     "closures_lacking_evidence": [],
@@ -89,7 +89,7 @@
       "id": "P02",
       "milestone": "M0",
       "mapped": true,
-      "complete": false,
+      "complete": true,
       "unplanned": false,
       "required_slices": ["P02-S01", "P02-S02"],
       "slices": [
@@ -98,12 +98,12 @@
           "issue": 5,
           "url": "https://github.com/ndx-au/file-based-issues/issues/5",
           "title": "[P02-S01] Delete a stale archive temp file under the board lock",
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T08:12:00Z",
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T08:20:37Z",
           "depends_on": [],
-          "comments": 0,
-          "verification": null,
+          "comments": 1,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/5#issuecomment-7305188080",
           "blocking": null
         },
         {
@@ -111,12 +111,12 @@
           "issue": 6,
           "url": "https://github.com/ndx-au/file-based-issues/issues/6",
           "title": "[P02-S02] --list exits 0 after a stale archive temp and still rejects notes.txt",
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T08:11:54Z",
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T08:20:39Z",
           "depends_on": ["P02-S01"],
-          "comments": 0,
-          "verification": null,
+          "comments": 1,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/6#issuecomment-7305191178",
           "blocking": null
         }
       ]
