@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create, move, list, check, and archive the file-based issue board.
+"""Create, move, list, check, archive, and list unblocked issues on the file-based issue board.
 
 The board is the directory that contains this script. A status is a folder
 whose name does not start with "_" or ".". An issue is one Markdown file in
@@ -30,6 +30,7 @@ ARCHIVE_SCRATCH = re.compile(r"^\.\d{4}-\d{2}\.bz2\.tmp$")
 ROLLING_KEYS = {"enabled", "stage", "keep", "max_per_run"}
 RESERVED_MD = {"README.md", "AGENTS.md", "_template.md"}
 REQUIRED_KEYS = ("id", "title", "status", "created", "updated")
+READY_STAGES = frozenset({"inbox", "backlog", "doing"})
 
 
 class BoardError(Exception):
@@ -349,6 +350,62 @@ def list_issues(root, stage=None):
             continue
         lines.append(f"{path.parent.name}/{path.stem}")
     return sorted(lines)
+
+
+def ready_issues(root):
+    """Sorted stage/id lines for unblocked inbox, backlog, and doing issues.
+
+    A blocker clears the waiter only when that ID is a file in done/ or a
+    member of _archive/ and not also a live file in another stage. The check
+    looks only at those locations. It does not follow the blocker's own
+    blocked_by list.
+    """
+    root = Path(root)
+    index, archive_errors = scan_archives(root)
+    if archive_errors:
+        raise BoardError(archive_errors[0])
+    locations = {}
+    for path in issue_files(root):
+        if valid_slug(path.stem) and SLUG.fullmatch(path.parent.name):
+            locations[path.stem] = path.parent.name
+    lines = []
+    for path in issue_files(root):
+        stage = path.parent.name
+        if stage not in READY_STAGES or not valid_slug(path.stem):
+            continue
+        if not _blockers_are_clear(_blocked_by(path, root), locations, index):
+            continue
+        lines.append(f"{stage}/{path.stem}")
+    return sorted(lines)
+
+
+def _blocked_by(path, root):
+    text = _read_text(path, root)
+    parts = split_document(text)
+    if parts is None:
+        return None
+    fields, errors = parse_fields(parts[0])
+    if errors or "blocked_by" not in fields:
+        if errors:
+            return None
+        return []
+    return fields["blocked_by"]
+
+
+def _blockers_are_clear(blocked, locations, archive_index):
+    if not isinstance(blocked, list):
+        return False
+    for item in blocked:
+        if not isinstance(item, str) or not _blocker_is_clear(item, locations, archive_index):
+            return False
+    return True
+
+
+def _blocker_is_clear(item, locations, archive_index):
+    stage = locations.get(item)
+    if stage == "done":
+        return True
+    return stage is None and item in archive_index
 
 
 def check_board(root):
@@ -831,11 +888,18 @@ def board_lock(root):
 
 
 def main(argv=None, root=None, now=None):
-    parser = argparse.ArgumentParser(description="Create, move, list, check, and archive file-based issues.")
+    parser = argparse.ArgumentParser(
+        description="Create, move, list, check, archive, and list unblocked file-based issues."
+    )
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--new", metavar="STAGE/ID", help="create STAGE/ID from _template.md")
     group.add_argument("--move", nargs=2, metavar=("ID", "STAGE"), help="move ID into STAGE")
     group.add_argument("--list", nargs="?", const="", metavar="STAGE", help="list stage/id lines")
+    group.add_argument(
+        "--ready",
+        action="store_true",
+        help="list unblocked inbox, backlog, and doing issues",
+    )
     group.add_argument("--check", action="store_true", help="report board inconsistencies")
     group.add_argument("--archive", metavar="ID[,ID...]", help="archive up to 20 issues into _archive/YYYY-MM.bz2")
     group.add_argument("--restore", metavar="ID[,ID...]", help="restore archived issues to the stage they left")
@@ -864,6 +928,13 @@ def run_command(args, root, now):
         print(move_issue(root, args.move[0], args.move[1], now=now))
     elif args.list is not None:
         for line in list_issues(root, args.list or None):
+            print(line)
+    elif args.ready:
+        problems = check_board(root)
+        if problems:
+            print("\n".join(problems), file=sys.stderr)
+            return 1
+        for line in ready_issues(root):
             print(line)
     elif args.check:
         problems = check_board(root)

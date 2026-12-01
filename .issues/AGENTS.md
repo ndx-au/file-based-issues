@@ -77,7 +77,8 @@ python3 .issues/do.py --restore issue-id
 ```bash
 python3 .issues/do.py --list
 python3 .issues/do.py --list doing
+python3 .issues/do.py --ready
 python3 .issues/do.py --check
 ```
 
-`--list` prints `stage/id` lines. `--check` must pass before you treat an issue change as finished. It reports duplicate IDs, bad names, Markdown files outside an issue or person slot, missing required keys, a `status` that differs from the parent folder, a `blocked_by` ID that is neither on the board nor in an archive, and an ID that is in both places. It does not fail on an unknown `@nickname`. Rolling archive runs before `--check` when `options.json` enables it.
+`--list` prints `stage/id` lines. `--ready` prints the same kind of line, sorted, for issues in `inbox`, `backlog`, and `doing` that are not blocked. `blocked_by` may be absent or empty. A list that names only IDs in `done/` or `_archive/` still lists the issue, including an ID archived from a stage other than `done`. A `blocked_by` ID in `inbox`, `backlog`, `doing`, or any other live stage omits the waiting issue, including when the list also names a cleared ID. The check is not transitive. Issues in `done/` are omitted. Nothing ready exits `0` with no stdout. A board `--check` would reject makes `--ready` exit `1`, with the check text on stderr and no ready lines. An empty ready list is not that failure. `blocked_by` still does not stop `--move`. `--check` must pass before you treat an issue change as finished. It reports duplicate IDs, bad names, Markdown files outside an issue or person slot, missing required keys, a `status` that differs from the parent folder, a `blocked_by` ID that is neither on the board nor in an archive, and an ID that is in both places. It does not fail on an unknown `@nickname`. Rolling archive runs before `--check` when `options.json` enables it.

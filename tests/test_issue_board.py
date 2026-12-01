@@ -750,6 +750,133 @@ class IssueBoardTests(unittest.TestCase):
         self.assertNotIn("bad archive name: _archive/.2026-11.bz2.tmp", listed.stderr)
         self.assertFalse(scratch.exists())
 
+    def _set_blocked_by(self, path, ids):
+        if not ids:
+            block = "blocked_by: []\n"
+        else:
+            block = "blocked_by:\n" + "".join(f"  - {item}\n" for item in ids)
+        path.write_text(
+            path.read_text(encoding="utf-8").replace("updated:", block + "updated:", 1),
+            encoding="utf-8",
+        )
+
+    def _stage_bytes(self, board):
+        found = {}
+        for path in sorted(board.rglob("*.md")):
+            if path.parent.name.startswith((".", "_")) or path.parent == board:
+                continue
+            found[f"{path.parent.name}/{path.name}"] = path.read_bytes()
+        archives = {}
+        folder = board / "_archive"
+        if folder.is_dir():
+            for path in sorted(folder.iterdir()):
+                if path.is_file():
+                    archives[path.name] = path.read_bytes()
+        return found, archives
+
+    def test_ready_lists_unblocked_work(self):
+        board, run = self._copied_board()
+        (board / "review").mkdir()
+        (board / "review" / ".keep").write_text("\n", encoding="utf-8")
+        created = [
+            ("inbox/plain-item", "Plain"),
+            ("backlog/empty-block", "Empty block"),
+            ("doing/active-item", "Active"),
+            ("backlog/done-waiter", "Waits on done"),
+            ("backlog/archive-waiter", "Waits on archive"),
+            ("backlog/doing-waiter", "Waits on doing"),
+            ("backlog/mixed-waiter", "Waits on both"),
+            ("backlog/review-waiter", "Waits on review"),
+            ("backlog/inbox-waiter", "Waits on inbox"),
+            ("done/finished-item", "Finished"),
+            ("review/held-item", "Held"),
+            ("backlog/old-block", "Old block"),
+        ]
+        for spec, title in created:
+            result = run("--new", spec, "--title", title)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self._set_blocked_by(board / "done" / "finished-item.md", ["active-item"])
+        self._set_blocked_by(board / "backlog" / "empty-block.md", [])
+        self._set_blocked_by(board / "backlog" / "done-waiter.md", ["finished-item"])
+        self._set_blocked_by(board / "backlog" / "archive-waiter.md", ["old-block"])
+        self._set_blocked_by(board / "backlog" / "doing-waiter.md", ["active-item"])
+        self._set_blocked_by(board / "backlog" / "mixed-waiter.md", ["finished-item", "active-item"])
+        self._set_blocked_by(board / "backlog" / "review-waiter.md", ["held-item"])
+        self._set_blocked_by(board / "backlog" / "inbox-waiter.md", ["plain-item"])
+        checked = run("--check")
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+        self.assertEqual(checked.stdout, "")
+        archived = run("--archive", "old-block")
+        self.assertEqual(archived.returncode, 0, archived.stderr)
+        self.assertIn("backlog/old-block.md -> _archive/", archived.stdout)
+        before_issues, before_archives = self._stage_bytes(board)
+        ready = run("--ready")
+        self.assertEqual(ready.returncode, 0, ready.stderr)
+        self.assertEqual(ready.stderr, "")
+        self.assertEqual(
+            ready.stdout,
+            "\n".join(
+                [
+                    "backlog/archive-waiter",
+                    "backlog/done-waiter",
+                    "backlog/empty-block",
+                    "doing/active-item",
+                    "inbox/plain-item",
+                ]
+            )
+            + "\n",
+        )
+        self.assertNotIn("doing-waiter", ready.stdout)
+        self.assertNotIn("mixed-waiter", ready.stdout)
+        self.assertNotIn("review-waiter", ready.stdout)
+        self.assertNotIn("inbox-waiter", ready.stdout)
+        self.assertNotIn("finished-item", ready.stdout)
+        self.assertNotIn("held-item", ready.stdout)
+        self.assertNotIn("old-block", ready.stdout)
+        self.assertEqual(self._stage_bytes(board), (before_issues, before_archives))
+
+    def test_ready_empty_list_exits_zero(self):
+        board, run = self._copied_board()
+        created = run("--new", "done/finished-only", "--title", "Finished only")
+        self.assertEqual(created.returncode, 0, created.stderr)
+        ready = run("--ready")
+        self.assertEqual(ready.returncode, 0, ready.stderr)
+        self.assertEqual(ready.stdout, "")
+        self.assertEqual(ready.stderr, "")
+
+    def test_ready_check_error_exits_one_with_empty_stdout(self):
+        board, run = self._copied_board()
+        created = run("--new", "backlog/bad-wait", "--title", "Bad wait")
+        self.assertEqual(created.returncode, 0, created.stderr)
+        self._set_blocked_by(board / "backlog" / "bad-wait.md", ["missing-issue"])
+        checked = run("--check")
+        ready = run("--ready")
+        self.assertEqual(checked.returncode, 1)
+        self.assertEqual(ready.returncode, 1)
+        self.assertEqual(ready.stdout, "")
+        self.assertEqual(ready.stderr, checked.stderr)
+        self.assertIn(
+            "blocked_by is not on the board: missing-issue in backlog/bad-wait.md",
+            ready.stderr,
+        )
+
+    def test_ready_rolling_notice_stays_on_stderr(self):
+        board, run = self._copied_board()
+        options = json.loads((board / "options.json").read_text(encoding="utf-8"))
+        options["rolling_archive"]["keep"] = 0
+        (board / "options.json").write_text(json.dumps(options) + "\n", encoding="utf-8")
+        opened = run("--new", "backlog/still-open", "--title", "Still open")
+        self.assertEqual(opened.returncode, 0, opened.stderr)
+        finished = run("--new", "done/old-done", "--title", "Old done")
+        self.assertEqual(finished.returncode, 0, finished.stderr)
+        issue = (board / "backlog" / "still-open.md").read_bytes()
+        ready = run("--ready")
+        self.assertEqual(ready.returncode, 0, ready.stderr)
+        self.assertEqual(ready.stdout, "backlog/still-open\n")
+        self.assertIn("done/old-done.md -> _archive/", ready.stderr)
+        self.assertEqual((board / "backlog" / "still-open.md").read_bytes(), issue)
+        self.assertFalse((board / "done" / "old-done.md").exists())
+
     def test_list_cli_rejects_notes_txt_in_archive(self):
         board, run = self._copied_board()
         notes = board / "_archive" / "notes.txt"

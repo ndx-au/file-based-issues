@@ -78,6 +78,7 @@ python3 .issues/do.py --new backlog/export-notes --title "Export the monthly not
 python3 .issues/do.py --move export-notes doing
 python3 .issues/do.py --list
 python3 .issues/do.py --list doing
+python3 .issues/do.py --ready
 python3 .issues/do.py --check
 python3 .issues/do.py --archive export-notes,other-issue
 python3 .issues/do.py --restore export-notes
@@ -88,6 +89,8 @@ python3 .issues/do.py --restore export-notes
 `--move` takes the ID and the destination stage. It finds the file, moves it, and updates `status`.
 
 `--list` prints `stage/id` lines, sorted. A stage name limits the list.
+
+`--ready` prints `stage/id` lines, sorted the same way as `--list`, for issues in `inbox`, `backlog`, and `doing` whose `blocked_by` list is absent, empty, or names only IDs in `done/` or `_archive/`. Issues in `done/` are omitted. A `blocked_by` ID that is still in `inbox`, `backlog`, `doing`, or another live stage omits the waiting issue. One cleared ID and one live ID together omit it. The check is not transitive: a blocker in `done/` lists the waiter even when that blocker is itself blocked. An archived blocker counts even when that issue was archived from another stage. Nothing ready prints nothing and exits `0`. When `--check` would report a problem, `--ready` prints those problems on stderr, prints no ready lines, and exits `1`. An empty ready list is not that failure. Rolling notices stay on stderr. Aside from the rolling-archive pass every command already runs, `--ready` does not create, move, edit, archive, or restore issues. `blocked_by` still does not stop `--move`.
 
 `--check` checks unique IDs, names, front matter, that `status` matches the folder, and that every `blocked_by` entry is an issue on the board or in an archive. A clean board prints nothing and exits `0`.
 
@@ -105,7 +108,7 @@ A member larger than 1 MiB (1,048,576 bytes) is refused before its body is read.
 
 ## Rolling archive
 
-`options.json` can archive old issues at the start of every `do.py` command, including `--list` and `--check`. Notices go to stderr, so a list on stdout stays a list of `stage/id` lines.
+`options.json` can archive old issues at the start of every `do.py` command, including `--list`, `--ready`, and `--check`. Notices go to stderr, so a list on stdout stays a list of `stage/id` lines.
 
 ```json
 {
