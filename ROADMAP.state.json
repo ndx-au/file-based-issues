@@ -4,9 +4,9 @@
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
   "roadmap_sha256": "64ed9f74bb4eacd9d7bb980b8d5d9107dbd056e93a02873d9d1af997cdd749fc",
-  "reconciled_at": "2026-12-01T09:09:48Z",
+  "reconciled_at": "2026-12-01T09:13:45Z",
   "fetch_complete": true,
-  "notes": "Executed P04. Reviewed origin/main 92ff736538973d7c4d156174373f6a3c4c346c38, fast-forward from fa965b17c6b20ffa3f667cd3bb1c460cad68c5c7. Complete fetch of issues #1-#10 and their comments. No other issues exist. P00-P04 are CLOSED COMPLETED. P04-S01 (#9) and P04-S02 (#10) each have one verification comment and no closure without evidence. They have no slice dependency on each other. An independent verifier has not run. P05 remains unmapped and unplanned.",
+  "notes": "Pass 1 independent verification of P04 at origin/main e5f9e88195f34d0c6e8f443b6abe71bf50531853. Complete fetch of issues #1-#10 and their comments. No other issues exist. P00-P04 are CLOSED COMPLETED. P04-S01 (#9) and P04-S02 (#10) each have the implementation evidence comment and an independent Pass 1 comment. README, template, and tests are unchanged since the tested commits. phase-fix-P04.md was absent. P05 remains unmapped and unplanned.",
   "anomalies": {
     "missing_mappings": [],
     "closures_lacking_evidence": [],
@@ -172,10 +172,10 @@
           "title": "[P04-S01] State the product non-goals in the root README",
           "state": "CLOSED",
           "state_reason": "COMPLETED",
-          "updated_at": "2026-12-01T09:09:23Z",
+          "updated_at": "2026-12-01T09:13:39Z",
           "depends_on": [],
-          "comments": 1,
-          "verification": "https://github.com/ndx-au/file-based-issues/issues/9#issuecomment-7306292016",
+          "comments": 2,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/9#issuecomment-7306394977",
           "blocking": null
         },
         {
@@ -185,10 +185,10 @@
           "title": "[P04-S02] Copy an Acceptance criteria section into every new issue",
           "state": "CLOSED",
           "state_reason": "COMPLETED",
-          "updated_at": "2026-12-01T09:09:26Z",
+          "updated_at": "2026-12-01T09:13:41Z",
           "depends_on": [],
-          "comments": 1,
-          "verification": "https://github.com/ndx-au/file-based-issues/issues/10#issuecomment-7306292722",
+          "comments": 2,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/10#issuecomment-7306395687",
           "blocking": null
         }
       ]
