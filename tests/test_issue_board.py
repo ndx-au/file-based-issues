@@ -540,6 +540,82 @@ class IssueBoardTests(unittest.TestCase):
         self.assertIn("exceeds 1048576 bytes", listed.stderr)
         self.assertEqual(listed.stdout, "")
 
+    def test_locked_list_deletes_regular_archive_scratch_temps(self):
+        shutil.copy(REPO / ".issues" / "options.json", self.root / "options.json")
+        archive = self.root / "_archive"
+        archive.mkdir()
+        november = archive / ".2026-11.bz2.tmp"
+        december = archive / ".2026-12.bz2.tmp"
+        november.write_bytes(b"not a bzip2 archive")
+        december.write_bytes(b"also not a bzip2 archive")
+        opened = []
+        real_open = tarfile.open
+
+        def spy(name, mode="r", *args, **kwargs):
+            opened.append(str(name))
+            return real_open(name, mode, *args, **kwargs)
+
+        out = io.StringIO()
+        err = io.StringIO()
+        with mock.patch("tarfile.open", spy):
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = do.main(["--list"], root=self.root)
+        self.assertEqual(code, 0, err.getvalue())
+        self.assertFalse(november.exists())
+        self.assertFalse(december.exists())
+        self.assertNotIn("bad archive name: _archive/.2026-11.bz2.tmp", err.getvalue())
+        self.assertNotIn("bad archive name: _archive/.2026-12.bz2.tmp", err.getvalue())
+        self.assertEqual(opened, [])
+        notes = archive / "notes.txt"
+        notes.write_text("notes\n", encoding="utf-8")
+        _index, errors = do.scan_archives(self.root)
+        self.assertIn("bad archive name: _archive/notes.txt", errors)
+        self.assertTrue(notes.is_file())
+
+    def test_locked_list_leaves_archive_scratch_symlink(self):
+        shutil.copy(REPO / ".issues" / "options.json", self.root / "options.json")
+        outside = self.root / "kept-bytes"
+        outside.write_bytes(b"keep me")
+        archive = self.root / "_archive"
+        archive.mkdir()
+        link = archive / ".2026-11.bz2.tmp"
+        link.symlink_to(outside)
+        out = io.StringIO()
+        err = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = do.main(["--list"], root=self.root)
+        self.assertEqual(code, 1)
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(outside.read_bytes(), b"keep me")
+        self.assertIn("bad archive name: _archive/.2026-11.bz2.tmp", err.getvalue())
+        _index, errors = do.scan_archives(self.root)
+        self.assertIn("bad archive name: _archive/.2026-11.bz2.tmp", errors)
+        self.assertEqual(link.resolve(), outside.resolve())
+
+    def test_locked_list_still_rejects_other_archive_names(self):
+        shutil.copy(REPO / ".issues" / "options.json", self.root / "options.json")
+        archive = self.root / "_archive"
+        archive.mkdir()
+        names = ["notes.txt", "foo.tmp", ".notes.tmp", "2026-11.bz2.tmp"]
+        for name in names:
+            (archive / name).write_text("leave me\n", encoding="utf-8")
+        nested = archive / "nested"
+        nested.mkdir()
+        outside = self.root / ".2026-11.bz2.tmp"
+        outside.write_bytes(b"not under _archive")
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            code = do.main(["--list"], root=self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("bad archive name:", err.getvalue())
+        for name in names:
+            self.assertEqual((archive / name).read_text(encoding="utf-8"), "leave me\n")
+        self.assertTrue(nested.is_dir())
+        self.assertEqual(outside.read_bytes(), b"not under _archive")
+        _index, errors = do.scan_archives(self.root)
+        for name in names + ["nested"]:
+            self.assertIn(f"bad archive name: _archive/{name}", errors)
+
 
 if __name__ == "__main__":
     unittest.main()

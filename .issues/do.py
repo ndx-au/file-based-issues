@@ -26,6 +26,7 @@ ID_MAX = 48
 ARCHIVE_BATCH_LIMIT = 20
 ARCHIVE_MEMBER_MAX = 1048576
 ARCHIVE_NAME = re.compile(r"^\d{4}-\d{2}\.bz2$")
+ARCHIVE_SCRATCH = re.compile(r"^\.\d{4}-\d{2}\.bz2\.tmp$")
 ROLLING_KEYS = {"enabled", "stage", "keep", "max_per_run"}
 RESERVED_MD = {"README.md", "AGENTS.md", "_template.md"}
 REQUIRED_KEYS = ("id", "title", "status", "created", "updated")
@@ -564,6 +565,24 @@ def write_archive(path, members):
         temporary.unlink(missing_ok=True)
 
 
+def clear_archive_scratch(root):
+    """Unlink leftover write_archive temps. The caller holds board_lock.
+
+    Only a regular file directly under `_archive/` whose name is
+    `.YYYY-MM.bz2.tmp` is scratch. It is not opened. A symlink with that
+    name, and every other unexpected entry, stays for scan_archives.
+    """
+    folder = Path(root) / "_archive"
+    if folder.is_symlink() or not folder.is_dir():
+        return
+    for path in folder.iterdir():
+        if path.is_symlink() or not path.is_file():
+            continue
+        if ARCHIVE_SCRATCH.fullmatch(path.name) is None:
+            continue
+        path.unlink()
+
+
 def scan_archives(root):
     root = Path(root)
     folder = root / "_archive"
@@ -797,6 +816,7 @@ def main(argv=None, root=None, now=None):
     root = Path(root) if root is not None else board_root()
     try:
         with board_lock(root):
+            clear_archive_scratch(root)
             return run_command(args, root, now)
     except (BoardError, OSError, UnicodeError) as exc:
         print(exc, file=sys.stderr)
