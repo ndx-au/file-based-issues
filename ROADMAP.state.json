@@ -3,10 +3,10 @@
   "repository": "ndx-au/file-based-issues",
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
-  "roadmap_sha256": "63788b2a51e82644d051748103fa8efed8e23b2b7a685ca4c5073f42d0d165c6",
-  "reconciled_at": "2026-12-01T07:40:19Z",
+  "roadmap_sha256": "14993746f083118975fefca9ed0194c7c5a1cbeb7de6d791fc2e1ebee8a4cb1b",
+  "reconciled_at": "2026-12-01T07:46:29Z",
   "fetch_complete": true,
-  "notes": "Pass 2 independently reproduced the matrix-line known-bad (F01) and the P00 exit gates at 0ef5bf206cf379cd0439b588c91f88521acdc25b. #1 and #2 are CLOSED COMPLETED. Qualifying run 46597764755 and reviewed-revision run 46599786420 are success on Python 3.9 and 3.13. phase-fix-P00.md deleted on clean exit. Complete GraphQL fetch of both mapped issues. P01–P05 remain unmapped and unplanned. No predecessor phase applied to P00.",
+  "notes": "P01 composed at phase entry. Created #3 (P01-S01) and #4 (P01-S02); both OPEN with no comments and no closure reason. P01-S02 depends on P01-S01. No cycles. P00 stays CLOSED COMPLETED on origin/main at d6d14cc547b1faf55d03e98a4e9624501a0de02a and was not reopened. Complete fetch of issues #1–#4 and their comments. P02–P05 remain unmapped and unplanned.",
   "anomalies": {
     "missing_mappings": [],
     "closures_lacking_evidence": [],
@@ -52,11 +52,38 @@
     {
       "id": "P01",
       "milestone": "M0",
-      "mapped": false,
+      "mapped": true,
       "complete": false,
-      "unplanned": true,
-      "required_slices": [],
-      "slices": []
+      "unplanned": false,
+      "required_slices": ["P01-S01", "P01-S02"],
+      "slices": [
+        {
+          "id": "P01-S01",
+          "issue": 3,
+          "url": "https://github.com/ndx-au/file-based-issues/issues/3",
+          "title": "[P01-S01] Refuse archive members larger than 1 MiB before reading the body",
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T07:45:43Z",
+          "depends_on": [],
+          "comments": 0,
+          "verification": null,
+          "blocking": null
+        },
+        {
+          "id": "P01-S02",
+          "issue": 4,
+          "url": "https://github.com/ndx-au/file-based-issues/issues/4",
+          "title": "[P01-S02] Reject an oversized archive member from --check and --list",
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T07:45:27Z",
+          "depends_on": ["P01-S01"],
+          "comments": 0,
+          "verification": null,
+          "blocking": "https://github.com/ndx-au/file-based-issues/issues/3"
+        }
+      ]
     },
     {
       "id": "P02",
