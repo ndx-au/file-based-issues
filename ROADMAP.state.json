@@ -4,9 +4,9 @@
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
   "roadmap_sha256": "a92e9b665b30c6b0dedb28bc850d5426e277a0c784f0b24049b7c49e8553049e",
-  "reconciled_at": "2026-12-01T09:29:00Z",
+  "reconciled_at": "2026-12-01T09:36:04Z",
   "fetch_complete": true,
-  "notes": "P05 execution. Complete fetch of issues #1-#12 and their comments. No other issues exist. P00-P04 remain CLOSED COMPLETED with the same verification comments as the previous snapshot. P05-S01 (#11) and P05-S02 (#12) are CLOSED COMPLETED. P05-S02 depends on P05-S01. No independent verifier has run.",
+  "notes": "P05 independent verification, Pass 1. Complete fetch of issues #1-#12 and their comments. No other issues exist. All twelve are CLOSED COMPLETED. P05-S01 (#11) and P05-S02 (#12) were re-checked at dead21d8ba8c3012db41f64fcc964e38226b2d10. Pass 1 evidence: #11 comment 7306920963 and #12 comment 7306921568. No phase-fix ledger. P05-S02 depends on P05-S01. No cycles.",
   "anomalies": {
     "missing_mappings": [],
     "closures_lacking_evidence": [],
@@ -208,10 +208,10 @@
           "title": "[P05-S01] List unblocked issues with --ready",
           "state": "CLOSED",
           "state_reason": "COMPLETED",
-          "updated_at": "2026-12-01T09:28:35Z",
+          "updated_at": "2026-12-01T09:35:29Z",
           "depends_on": [],
-          "comments": 2,
-          "verification": "https://github.com/ndx-au/file-based-issues/issues/11#issuecomment-7306751696",
+          "comments": 3,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/11#issuecomment-7306920963",
           "blocking": null
         },
         {
@@ -221,10 +221,10 @@
           "title": "[P05-S02] Prove --ready hides a live blocker and shows it when the blocker is done",
           "state": "CLOSED",
           "state_reason": "COMPLETED",
-          "updated_at": "2026-12-01T09:28:38Z",
+          "updated_at": "2026-12-01T09:35:31Z",
           "depends_on": ["P05-S01"],
-          "comments": 2,
-          "verification": "https://github.com/ndx-au/file-based-issues/issues/12#issuecomment-7306752306",
+          "comments": 3,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/12#issuecomment-7306921568",
           "blocking": null
         }
       ]
