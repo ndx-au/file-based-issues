@@ -4,9 +4,9 @@
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
   "roadmap_sha256": "14993746f083118975fefca9ed0194c7c5a1cbeb7de6d791fc2e1ebee8a4cb1b",
-  "reconciled_at": "2026-12-01T07:46:29Z",
+  "reconciled_at": "2026-12-01T07:58:23Z",
   "fetch_complete": true,
-  "notes": "P01 composed at phase entry. Created #3 (P01-S01) and #4 (P01-S02); both OPEN with no comments and no closure reason. P01-S02 depends on P01-S01. No cycles. P00 stays CLOSED COMPLETED on origin/main at d6d14cc547b1faf55d03e98a4e9624501a0de02a and was not reopened. Complete fetch of issues #1–#4 and their comments. P02–P05 remain unmapped and unplanned.",
+  "notes": "P01 implementation is on origin/main at 84d21e4c54d4bf234ea1139b1c145d40624b6247. P01-S01 (#3) and P01-S02 (#4) are CLOSED COMPLETED. Complete fetch of issues #1–#4 and their comments. No other issues exist. P00 stays CLOSED COMPLETED. P02–P05 remain unmapped and unplanned. An independent verifier has not run.",
   "anomalies": {
     "missing_mappings": [],
     "closures_lacking_evidence": [],
@@ -53,7 +53,7 @@
       "id": "P01",
       "milestone": "M0",
       "mapped": true,
-      "complete": false,
+      "complete": true,
       "unplanned": false,
       "required_slices": ["P01-S01", "P01-S02"],
       "slices": [
@@ -62,12 +62,12 @@
           "issue": 3,
           "url": "https://github.com/ndx-au/file-based-issues/issues/3",
           "title": "[P01-S01] Refuse archive members larger than 1 MiB before reading the body",
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T07:45:43Z",
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T07:58:07Z",
           "depends_on": [],
-          "comments": 0,
-          "verification": null,
+          "comments": 2,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/3#issuecomment-7304700216",
           "blocking": null
         },
         {
@@ -75,13 +75,13 @@
           "issue": 4,
           "url": "https://github.com/ndx-au/file-based-issues/issues/4",
           "title": "[P01-S02] Reject an oversized archive member from --check and --list",
-          "state": "OPEN",
-          "state_reason": null,
-          "updated_at": "2026-12-01T07:45:27Z",
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T07:58:10Z",
           "depends_on": ["P01-S01"],
-          "comments": 0,
-          "verification": null,
-          "blocking": "https://github.com/ndx-au/file-based-issues/issues/3"
+          "comments": 2,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/4#issuecomment-7304704754",
+          "blocking": null
         }
       ]
     },
