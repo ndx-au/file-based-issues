@@ -103,4 +103,9 @@ An adopter reading the copied files sees the non-goals and an acceptance section
 - **Milestone and entry conditions** — M1. Depends on P04 only for schedule. The command depends on M0's bounded archive scan because `--ready` must be safe to run on a board that has archives.
 - **Outcome and scope** — `python3 .issues/do.py --ready` prints `stage/id` lines, sorted, for issues in `inbox`, `backlog`, and `doing` whose `blocked_by` list is empty or names only IDs that are in `done/` or in `_archive/`. Issues in `done/` are omitted. A `blocked_by` ID that is still in `inbox`, `backlog`, or `doing` omits the waiting issue. The command is read-only aside from the existing rolling-archive pass. Document it in `.issues/README.md` and `.issues/AGENTS.md`.
 - **Exit gates** — On a temp board: an unblocked `backlog` issue is listed; an issue blocked by `doing/other` is not; an issue blocked only by an archived ID is listed; a `done` issue is not. **Known-bad control:** move the blocker to `done` and show that the waiting issue appears; move that blocker back to `doing` and show that the waiting issue disappears. Exit code is 1 when the board has a `--check` error other than an empty ready list.
-- **Workslice mappings** — Unmapped. Compose at phase entry.
+- **Workslice mappings** — composed 2026-12-01. P05-S02 depends on P05-S01. No cycles. P04 is already closed on origin/main at `64e28bd66e2217c24bae825d6a5eccacb80bb0af` and is not an open blocker. P04 is a schedule predecessor only.
+
+| ID | Outcome | Depends on | Issue |
+| --- | --- | --- | --- |
+| P05-S01 | `--ready` prints sorted unblocked `inbox`, `backlog`, and `doing` issues, exits 1 on a check error, and the command is documented | — | [#11](https://github.com/ndx-au/file-based-issues/issues/11) |
+| P05-S02 | Temp-board gate: unblocked backlog is listed, a `doing` blocker hides it, an archived blocker does not, `done` is omitted, and moving the blocker reverses that | P05-S01 | [#12](https://github.com/ndx-au/file-based-issues/issues/12) |

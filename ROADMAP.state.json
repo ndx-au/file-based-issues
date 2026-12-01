@@ -3,10 +3,10 @@
   "repository": "ndx-au/file-based-issues",
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
-  "roadmap_sha256": "64ed9f74bb4eacd9d7bb980b8d5d9107dbd056e93a02873d9d1af997cdd749fc",
-  "reconciled_at": "2026-12-01T09:13:45Z",
+  "roadmap_sha256": "a92e9b665b30c6b0dedb28bc850d5426e277a0c784f0b24049b7c49e8553049e",
+  "reconciled_at": "2026-12-01T09:20:39Z",
   "fetch_complete": true,
-  "notes": "Pass 1 independent verification of P04 at origin/main e5f9e88195f34d0c6e8f443b6abe71bf50531853. Complete fetch of issues #1-#10 and their comments. No other issues exist. P00-P04 are CLOSED COMPLETED. P04-S01 (#9) and P04-S02 (#10) each have the implementation evidence comment and an independent Pass 1 comment. README, template, and tests are unchanged since the tested commits. phase-fix-P04.md was absent. P05 remains unmapped and unplanned.",
+  "notes": "P05 composition. Complete fetch of issues #1-#12 and their comments. No other issues exist. P00-P04 remain CLOSED COMPLETED with the same verification comments as the previous snapshot. P05-S01 (#11) and P05-S02 (#12) are OPEN, with no comments and no closure reason. P05-S02 depends on P05-S01. P04 was not reopened.",
   "anomalies": {
     "missing_mappings": [],
     "closures_lacking_evidence": [],
@@ -196,11 +196,38 @@
     {
       "id": "P05",
       "milestone": "M1",
-      "mapped": false,
+      "mapped": true,
       "complete": false,
-      "unplanned": true,
-      "required_slices": [],
-      "slices": []
+      "unplanned": false,
+      "required_slices": ["P05-S01", "P05-S02"],
+      "slices": [
+        {
+          "id": "P05-S01",
+          "issue": 11,
+          "url": "https://github.com/ndx-au/file-based-issues/issues/11",
+          "title": "[P05-S01] List unblocked issues with --ready",
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T09:19:55Z",
+          "depends_on": [],
+          "comments": 0,
+          "verification": null,
+          "blocking": null
+        },
+        {
+          "id": "P05-S02",
+          "issue": 12,
+          "url": "https://github.com/ndx-au/file-based-issues/issues/12",
+          "title": "[P05-S02] Prove --ready hides a live blocker and shows it when the blocker is done",
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T09:19:42Z",
+          "depends_on": ["P05-S01"],
+          "comments": 0,
+          "verification": null,
+          "blocking": null
+        }
+      ]
     }
   ]
 }
