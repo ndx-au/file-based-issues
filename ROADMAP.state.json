@@ -4,9 +4,9 @@
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
   "roadmap_sha256": "14993746f083118975fefca9ed0194c7c5a1cbeb7de6d791fc2e1ebee8a4cb1b",
-  "reconciled_at": "2026-12-01T07:58:23Z",
+  "reconciled_at": "2026-12-01T08:06:40Z",
   "fetch_complete": true,
-  "notes": "P01 implementation is on origin/main at 84d21e4c54d4bf234ea1139b1c145d40624b6247. P01-S01 (#3) and P01-S02 (#4) are CLOSED COMPLETED. Complete fetch of issues #1–#4 and their comments. No other issues exist. P00 stays CLOSED COMPLETED. P02–P05 remain unmapped and unplanned. An independent verifier has not run.",
+  "notes": "Independent P01 verification Pass 1 is PHASE_CLEAN at 26ec9856c8a86a80741acb5cf71f85164274d50f. P01-S01 (#3) and P01-S02 (#4) are CLOSED COMPLETED. Complete fetch of issues #1–#4 and their comments. No other issues exist. P00 stays CLOSED COMPLETED. P02–P05 remain unmapped and unplanned. phase-fix-P01.md was absent.",
   "anomalies": {
     "missing_mappings": [],
     "closures_lacking_evidence": [],
@@ -64,10 +64,10 @@
           "title": "[P01-S01] Refuse archive members larger than 1 MiB before reading the body",
           "state": "CLOSED",
           "state_reason": "COMPLETED",
-          "updated_at": "2026-12-01T07:58:07Z",
+          "updated_at": "2026-12-01T08:06:22Z",
           "depends_on": [],
-          "comments": 2,
-          "verification": "https://github.com/ndx-au/file-based-issues/issues/3#issuecomment-7304700216",
+          "comments": 3,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/3#issuecomment-7304880579",
           "blocking": null
         },
         {
@@ -77,10 +77,10 @@
           "title": "[P01-S02] Reject an oversized archive member from --check and --list",
           "state": "CLOSED",
           "state_reason": "COMPLETED",
-          "updated_at": "2026-12-01T07:58:10Z",
+          "updated_at": "2026-12-01T08:06:23Z",
           "depends_on": ["P01-S01"],
-          "comments": 2,
-          "verification": "https://github.com/ndx-au/file-based-issues/issues/4#issuecomment-7304704754",
+          "comments": 3,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/4#issuecomment-7304881101",
           "blocking": null
         }
       ]
