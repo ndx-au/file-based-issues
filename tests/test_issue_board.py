@@ -616,6 +616,46 @@ class IssueBoardTests(unittest.TestCase):
         for name in names + ["nested"]:
             self.assertIn(f"bad archive name: _archive/{name}", errors)
 
+    def _copied_board(self):
+        board_tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(board_tmp.cleanup)
+        board = Path(board_tmp.name) / ".issues"
+        shutil.copytree(REPO / ".issues", board, ignore=shutil.ignore_patterns("__pycache__"))
+        script = board / "do.py"
+
+        def run(*args):
+            return subprocess.run(
+                [sys.executable, str(script), *args],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        return board, run
+
+    def test_list_cli_drops_stale_archive_temp_and_prints_live_issue(self):
+        board, run = self._copied_board()
+        created = run("--new", "inbox/visible-item", "--title", "Visible")
+        self.assertEqual(created.returncode, 0, created.stderr)
+        scratch = board / "_archive" / ".2026-11.bz2.tmp"
+        scratch.parent.mkdir()
+        scratch.write_bytes(b"not a bzip2 archive")
+        listed = run("--list")
+        self.assertEqual(listed.returncode, 0, listed.stderr)
+        self.assertIn("inbox/visible-item\n", listed.stdout)
+        self.assertNotIn("bad archive name: _archive/.2026-11.bz2.tmp", listed.stderr)
+        self.assertFalse(scratch.exists())
+
+    def test_list_cli_rejects_notes_txt_in_archive(self):
+        board, run = self._copied_board()
+        notes = board / "_archive" / "notes.txt"
+        notes.parent.mkdir()
+        notes.write_text("notes\n", encoding="utf-8")
+        listed = run("--list")
+        self.assertEqual(listed.returncode, 1)
+        self.assertIn("bad archive name: _archive/notes.txt", listed.stderr)
+        self.assertEqual(notes.read_text(encoding="utf-8"), "notes\n")
+
 
 if __name__ == "__main__":
     unittest.main()
