@@ -1,5 +1,6 @@
 """File-based issue board: create, move, list, check, and archive."""
 
+import bz2
 import contextlib
 import importlib.util
 import io
@@ -18,6 +19,44 @@ REPO = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("issues_do", REPO / ".issues" / "do.py")
 do = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(do)
+
+
+def _declared_size_archive(size, name="done/capped-item.md"):
+    """Bzip2 tar whose header records `size` and whose body is not allocated."""
+    info = tarfile.TarInfo(name)
+    info.size = size
+    info.mtime = 0
+    info.uid = 0
+    info.gid = 0
+    info.mode = 0o644
+    header = info.tobuf()
+    if len(header) != 512:
+        raise AssertionError(f"tar header is {len(header)} bytes")
+    return bz2.compress(header)
+
+
+class _EofPad:
+    """Answer tar's one-byte end probe without materializing a declared body.
+
+    A header-only member of exactly 1,048,576 bytes is a valid size. tarfile
+    still seeks one byte past that declared body before it will finish the
+    archive. This wrapper supplies that probe from the real stream when the
+    stream has bytes left, and at most one 512-byte zero block past the end.
+    """
+
+    def __init__(self, raw):
+        self.raw = raw
+
+    def __getattr__(self, name):
+        return getattr(self.raw, name)
+
+    def read(self, size=-1):
+        data = self.raw.read(size)
+        if data:
+            return data
+        if size is None or size < 0:
+            return b"\0" * 512
+        return b"\0" * min(size, 512)
 
 
 class IssueBoardTests(unittest.TestCase):
@@ -402,6 +441,58 @@ class IssueBoardTests(unittest.TestCase):
         self.assertEqual(settings["stage"], "done")
         self.assertEqual(settings["keep"], 40)
         self.assertEqual(settings["max_per_run"], 20)
+
+    def test_read_archive_refuses_member_above_one_mib_before_the_body(self):
+        label = "_archive/2026-12.bz2"
+        path = self.root / "oversized.bz2"
+        blob = _declared_size_archive(1048577)
+        self.assertLess(len(blob), 4096)
+        path.write_bytes(blob)
+        calls = []
+
+        def spy(bundle, member):
+            calls.append(member.size)
+            reader = mock.Mock()
+            reader.read.return_value = b"x"
+            return reader
+
+        with mock.patch.object(tarfile.TarFile, "extractfile", spy):
+            with self.assertRaises(do.BoardError) as caught:
+                do.read_archive(path, label)
+        message = str(caught.exception)
+        self.assertIn(label, message)
+        self.assertIn("exceeds 1048576 bytes", message)
+        self.assertNotIn("bad archive member", message)
+        self.assertNotIn("unreadable archive", message)
+        self.assertEqual(calls, [])
+
+    def test_read_archive_accepts_exact_one_mib_member(self):
+        label = "_archive/2026-12.bz2"
+        path = self.root / "exact-cap.bz2"
+        blob = _declared_size_archive(1048576)
+        self.assertLess(len(blob), 4096)
+        path.write_bytes(blob)
+        calls = []
+
+        def spy(bundle, member):
+            calls.append(member.size)
+            reader = mock.Mock()
+            reader.read.return_value = b"x"
+            return reader
+
+        real_open = tarfile.open
+
+        def open_padded(name, mode="r", **kwargs):
+            bundle = real_open(name, mode, **kwargs)
+            bundle.fileobj = _EofPad(bundle.fileobj)
+            return bundle
+
+        with mock.patch("tarfile.open", open_padded):
+            with mock.patch.object(tarfile.TarFile, "extractfile", spy):
+                members = do.read_archive(path, label)
+        self.assertEqual(calls, [1048576])
+        self.assertEqual(members["capped-item"], ("done", b"x"))
+        self.assertLess(len(members["capped-item"][1]), 1048576)
 
 
 if __name__ == "__main__":

@@ -96,6 +96,8 @@ Create, move, archive, and restore through `do.py`. Edit the title, body, `updat
 
 `--archive` takes a comma-separated list of up to 20 IDs. Spaces after commas are ignored. The issues are stored in `_archive/YYYY-MM.bz2` and then removed from the status folders. The name is the UTC month of the archive action. Each file is a bzip2-compressed tar; members keep the path they had on the board, such as `done/export-notes.md`. A later archive in the same month is added to that bundle. An ID that is already archived cannot be created again.
 
+A member larger than 1 MiB (1,048,576 bytes) is refused before its body is read. Commands that scan archives then fail with that error instead of expanding the body.
+
 `--restore` copies those members back to the same stage paths and removes them from the bundle. An empty bundle is deleted. The destination stage must already exist.
 
 `blocked_by` may name an archived ID. `--check` reports an ID that is both on the board and in a bundle.

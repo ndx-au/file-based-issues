@@ -24,6 +24,7 @@ TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 KEY_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 ID_MAX = 48
 ARCHIVE_BATCH_LIMIT = 20
+ARCHIVE_MEMBER_MAX = 1048576
 ARCHIVE_NAME = re.compile(r"^\d{4}-\d{2}\.bz2$")
 ROLLING_KEYS = {"enabled", "stage", "keep", "max_per_run"}
 RESERVED_MD = {"README.md", "AGENTS.md", "_template.md"}
@@ -510,10 +511,20 @@ def read_archive(path, label):
     members = {}
     try:
         with tarfile.open(path, "r:bz2") as bundle:
-            for member in bundle.getmembers():
+            # next() returns each header before it probes that member's body.
+            # getmembers() probes first, so a short oversized member would be
+            # reported as "unreadable archive" and this guard would not run.
+            while True:
+                member = bundle.next()
+                if member is None:
+                    break
                 issue_id, stage = _member_identity(member.name)
                 if issue_id is None or not member.isfile():
                     raise BoardError(f"bad archive member: {label} has {member.name}")
+                if member.size > ARCHIVE_MEMBER_MAX:
+                    raise BoardError(
+                        f"archive member exceeds {ARCHIVE_MEMBER_MAX} bytes: {label}"
+                    )
                 extracted = bundle.extractfile(member)
                 if extracted is None:
                     raise BoardError(f"bad archive member: {label} has {member.name}")
