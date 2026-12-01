@@ -4,9 +4,9 @@
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
   "roadmap_sha256": "63788b2a51e82644d051748103fa8efed8e23b2b7a685ca4c5073f42d0d165c6",
-  "reconciled_at": "2026-12-01T07:24:33Z",
+  "reconciled_at": "2026-12-01T07:30:50Z",
   "fetch_complete": true,
-  "notes": "Complete GraphQL fetch of both mapped issues after closing them. stateReason is COMPLETED. Each issue has one ndx-agent verification comment. P01–P05 remain unmapped and unplanned. No predecessor phase applied to P00.",
+  "notes": "Pass 1 verification reopened #1 (stateReason REOPENED) because the S01 known-bad comment is not reproducible. #2 stays CLOSED COMPLETED. Complete GraphQL fetch of both mapped issues. P01–P05 remain unmapped and unplanned. No predecessor phase applied to P00.",
   "anomalies": {
     "missing_mappings": [],
     "closures_lacking_evidence": [],
@@ -17,7 +17,7 @@
       "id": "P00",
       "milestone": "M0",
       "mapped": true,
-      "complete": true,
+      "complete": false,
       "unplanned": false,
       "required_slices": ["P00-S01", "P00-S02"],
       "slices": [
@@ -26,13 +26,13 @@
           "issue": 1,
           "url": "https://github.com/ndx-au/file-based-issues/issues/1",
           "title": "[P00-S01] Add the push and pull-request unittest workflow",
-          "state": "CLOSED",
-          "state_reason": "COMPLETED",
-          "updated_at": "2026-12-01T07:24:14Z",
+          "state": "OPEN",
+          "state_reason": "REOPENED",
+          "updated_at": "2026-12-01T07:30:50Z",
           "depends_on": [],
-          "comments": 1,
-          "verification": "https://github.com/ndx-au/file-based-issues/issues/1#issuecomment-7304012390",
-          "blocking": null
+          "comments": 2,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/1#issuecomment-7304145684",
+          "blocking": "F01: recorded known-bad does not fail when only the 3.9 matrix entry is removed"
         },
         {
           "id": "P00-S02",
