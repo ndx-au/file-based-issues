@@ -401,6 +401,65 @@ class IssueBoardTests(unittest.TestCase):
         self.assertEqual(do.list_issues(self.root), [])
         self.assertEqual(len(do.restore_issues(self.root, "one,two")), 2)
 
+    def _archive_two_months(self):
+        do.create_issue(self.root, "done/id-a", "Issue A", now="2026-11-01T00:00:00Z")
+        do.create_issue(self.root, "backlog/id-b", "Issue B", now="2026-12-01T00:00:00Z")
+        original = {
+            "id-a": (self.root / "done" / "id-a.md").read_bytes(),
+            "id-b": (self.root / "backlog" / "id-b.md").read_bytes(),
+        }
+        do.archive_issues(self.root, "id-a", now="2026-11-09T00:00:00Z")
+        do.archive_issues(self.root, "id-b", now="2026-12-02T00:00:00Z")
+        bundles = {
+            "id-a": self.root / "_archive" / "2026-11.bz2",
+            "id-b": self.root / "_archive" / "2026-12.bz2",
+        }
+        before = {issue_id: path.read_bytes() for issue_id, path in bundles.items()}
+        return original, bundles, before
+
+    def _fail_second_write_archive(self):
+        real = do.write_archive
+        calls = {"n": 0}
+
+        def wrapped(path, members):
+            calls["n"] += 1
+            if calls["n"] >= 2:
+                raise OSError("disk full")
+            return real(path, members)
+
+        return calls, wrapped
+
+    def test_multi_bundle_restore_rolls_back_second_publish_failure(self):
+        original, bundles, before = self._archive_two_months()
+        calls, wrapped = self._fail_second_write_archive()
+        with mock.patch.object(do, "write_archive", wrapped):
+            with self.assertRaises(OSError) as caught:
+                do.restore_issues(self.root, "id-a,id-b")
+        self.assertEqual(str(caught.exception), "disk full")
+        self.assertEqual(calls["n"], 2)
+        self.assertFalse((self.root / "done" / "id-a.md").exists())
+        self.assertFalse((self.root / "backlog" / "id-b.md").exists())
+        self.assertEqual(bundles["id-a"].read_bytes(), before["id-a"])
+        self.assertEqual(bundles["id-b"].read_bytes(), before["id-b"])
+        index, errors = do.scan_archives(self.root)
+        self.assertEqual(errors, [])
+        self.assertEqual(
+            index,
+            {"id-a": "_archive/2026-11.bz2", "id-b": "_archive/2026-12.bz2"},
+        )
+        restored = do.restore_issues(self.root, "id-a,id-b")
+        self.assertEqual(
+            restored,
+            [
+                "_archive/2026-11.bz2 -> done/id-a.md",
+                "_archive/2026-12.bz2 -> backlog/id-b.md",
+            ],
+        )
+        self.assertEqual((self.root / "done" / "id-a.md").read_bytes(), original["id-a"])
+        self.assertEqual((self.root / "backlog" / "id-b.md").read_bytes(), original["id-b"])
+        self.assertFalse(bundles["id-a"].exists())
+        self.assertFalse(bundles["id-b"].exists())
+
     def test_archive_unlink_failure_keeps_remaining_issues_live(self):
         for name in ("one", "two"):
             do.create_issue(self.root, f"done/{name}", name)

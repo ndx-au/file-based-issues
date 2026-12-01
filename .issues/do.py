@@ -696,6 +696,28 @@ def archive_issues(root, ids, now=None):
     return lines
 
 
+def _replace_bytes(path, payload):
+    """Put payload back at path. None removes a regular file or symlink.
+
+    A file that already holds payload is left in place. A replacement uses
+    the same `.name.tmp` scratch name as write_archive.
+    """
+    path = Path(path)
+    if payload is None:
+        if path.is_symlink() or path.exists():
+            path.unlink()
+        return
+    if path.is_file() and not path.is_symlink() and path.read_bytes() == payload:
+        return
+    path.parent.mkdir(exist_ok=True)
+    temporary = path.with_name(f".{path.name}.tmp")
+    write_exclusive_bytes(temporary, payload)
+    try:
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def restore_issues(root, ids):
     root = Path(root)
     parsed = parse_id_list(ids)
@@ -722,11 +744,15 @@ def restore_issues(root, ids):
         loaded[bundle_rel] = members
         for issue_id in issue_ids:
             require_stage(root, members[issue_id][0])
+    snapshots = {}
+    for bundle_rel in by_bundle:
+        bundle_path = root / bundle_rel
+        snapshots[bundle_rel] = bundle_path.read_bytes() if bundle_path.is_file() else None
     lines = []
-    for bundle_rel, issue_ids in by_bundle.items():
-        members = loaded[bundle_rel]
-        written = []
-        try:
+    written = []
+    try:
+        for bundle_rel, issue_ids in by_bundle.items():
+            members = loaded[bundle_rel]
             for issue_id in issue_ids:
                 stage, payload = members.pop(issue_id)
                 destination = root / stage / f"{issue_id}.md"
@@ -737,10 +763,12 @@ def restore_issues(root, ids):
                 written.append(destination)
                 lines.append(f"{bundle_rel} -> {stage}/{issue_id}.md")
             write_archive(root / bundle_rel, members)
-        except (BoardError, OSError):
-            for destination in written:
-                destination.unlink()
-            raise
+    except (BoardError, OSError):
+        for destination in written:
+            destination.unlink()
+        for bundle_rel, payload in snapshots.items():
+            _replace_bytes(root / bundle_rel, payload)
+        raise
     return lines
 
 
