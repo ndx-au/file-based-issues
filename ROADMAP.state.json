@@ -4,7 +4,7 @@
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
   "roadmap_sha256": "63788b2a51e82644d051748103fa8efed8e23b2b7a685ca4c5073f42d0d165c6",
-  "reconciled_at": "2026-12-01T07:35:20Z",
+  "reconciled_at": "2026-12-01T07:36:36Z",
   "fetch_complete": true,
   "notes": "Fix pass 1 closed #1 as COMPLETED after a scratch known-bad asserted the matrix line python-version: [\"3.9\", \"3.13\"] and exited 1. #2 stayed CLOSED COMPLETED; run 46597764755 is still success on both versions. Complete GraphQL fetch of both mapped issues. P01–P05 remain unmapped and unplanned. No predecessor phase applied to P00.",
   "anomalies": {
@@ -28,7 +28,7 @@
           "title": "[P00-S01] Add the push and pull-request unittest workflow",
           "state": "CLOSED",
           "state_reason": "COMPLETED",
-          "updated_at": "2026-12-01T07:34:57Z",
+          "updated_at": "2026-12-01T07:36:26Z",
           "depends_on": [],
           "comments": 3,
           "verification": "https://github.com/ndx-au/file-based-issues/issues/1#issuecomment-7304231694",
