@@ -91,7 +91,12 @@ An adopter reading the copied files sees the non-goals and an acceptance section
 - **Milestone and entry conditions** — M1. Depends on M0 exit (P03). Documentation and the issue template only.
 - **Outcome and scope** — Root [README.md](README.md) states the exclusions in this roadmap in product language: no UI, no database, no tracker sync, and front matter is the small subset `do.py` parses rather than full YAML. `.issues/_template.md` includes an `## Acceptance criteria` section, and `--new` copies it into the issue. Covers the audit's non-goals and template recommendation.
 - **Exit gates** — `python3 .issues/do.py --new inbox/example-issue --title "Example"` in a temp board writes a file that contains `## Acceptance criteria`. The root README contains a short non-goals section a new reader can find without opening the roadmap. **Known-bad control:** a template fixture with that heading removed fails the assertion that `--new` output contains it.
-- **Workslice mappings** — Unmapped. Compose at phase entry.
+- **Workslice mappings** — composed 2026-12-01. P04-S01 and P04-S02 have no slice dependency on each other. No cycles. P03 is already closed on origin/main at `5c3baaa6e5cf2f047ab47cc393086495046a8bbe` and is not an open blocker.
+
+| ID | Outcome | Depends on | Issue |
+| --- | --- | --- | --- |
+| P04-S01 | Root README states the roadmap exclusions, including no UI, no database, no tracker sync, and front matter that is not full YAML | — | [#9](https://github.com/ndx-au/file-based-issues/issues/9) |
+| P04-S02 | `--new` copies an `## Acceptance criteria` section; a template without that heading fails the same assertion | — | [#10](https://github.com/ndx-au/file-based-issues/issues/10) |
 
 ### P05 — `--ready` lists issues that are not blocked
 

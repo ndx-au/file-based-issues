@@ -3,10 +3,10 @@
   "repository": "ndx-au/file-based-issues",
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
-  "roadmap_sha256": "24936fdb32d0c31dc5d72508cd115e17f580a1e416061c5f22df66a6b8ec5fc3",
-  "reconciled_at": "2026-12-01T08:57:40Z",
+  "roadmap_sha256": "64ed9f74bb4eacd9d7bb980b8d5d9107dbd056e93a02873d9d1af997cdd749fc",
+  "reconciled_at": "2026-12-01T09:03:43Z",
   "fetch_complete": true,
-  "notes": "Independent Pass 1 verified P03 clean. Reviewed origin/main 8b1b8cdd7e964090c86e09068ae6c50191fb268a. Product .issues/do.py matches e7916e32b6043d2a55c94cf34dbb73feca997476 and is unchanged after that commit. P03-S01 (#7) and P03-S02 (#8) stay CLOSED COMPLETED. Complete fetch of issues #1–#8. No other issues exist. P00–P02 stay CLOSED COMPLETED. P04–P05 remain unmapped and unplanned. phase-fix-P03.md was absent.",
+  "notes": "Composed P04. Reviewed origin/main 5c3baaa6e5cf2f047ab47cc393086495046a8bbe. Complete fetch of issues #1-#10 and their comments. No other issues exist. P00-P03 stay CLOSED COMPLETED. P04-S01 (#9) and P04-S02 (#10) are open, with no comments and no closure reason. They have no slice dependency on each other. P05 remains unmapped and unplanned.",
   "anomalies": {
     "missing_mappings": [],
     "closures_lacking_evidence": [],
@@ -160,11 +160,38 @@
     {
       "id": "P04",
       "milestone": "M1",
-      "mapped": false,
+      "mapped": true,
       "complete": false,
-      "unplanned": true,
-      "required_slices": [],
-      "slices": []
+      "unplanned": false,
+      "required_slices": ["P04-S01", "P04-S02"],
+      "slices": [
+        {
+          "id": "P04-S01",
+          "issue": 9,
+          "url": "https://github.com/ndx-au/file-based-issues/issues/9",
+          "title": "[P04-S01] State the product non-goals in the root README",
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T09:03:03Z",
+          "depends_on": [],
+          "comments": 0,
+          "verification": null,
+          "blocking": null
+        },
+        {
+          "id": "P04-S02",
+          "issue": 10,
+          "url": "https://github.com/ndx-au/file-based-issues/issues/10",
+          "title": "[P04-S02] Copy an Acceptance criteria section into every new issue",
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T09:02:49Z",
+          "depends_on": [],
+          "comments": 0,
+          "verification": null,
+          "blocking": null
+        }
+      ]
     },
     {
       "id": "P05",
