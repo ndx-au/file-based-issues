@@ -3,10 +3,10 @@
   "repository": "ndx-au/file-based-issues",
   "default_branch": "main",
   "roadmap_path": "ROADMAP.md",
-  "roadmap_sha256": "14993746f083118975fefca9ed0194c7c5a1cbeb7de6d791fc2e1ebee8a4cb1b",
-  "reconciled_at": "2026-12-01T08:06:40Z",
+  "roadmap_sha256": "6f61949ea3927b13c8b3ab1ac4f567341558c0b5d292f949e83af0c6edfe09ca",
+  "reconciled_at": "2026-12-01T08:12:44Z",
   "fetch_complete": true,
-  "notes": "Independent P01 verification Pass 1 is PHASE_CLEAN at 26ec9856c8a86a80741acb5cf71f85164274d50f. P01-S01 (#3) and P01-S02 (#4) are CLOSED COMPLETED. Complete fetch of issues #1–#4 and their comments. No other issues exist. P00 stays CLOSED COMPLETED. P02–P05 remain unmapped and unplanned. phase-fix-P01.md was absent.",
+  "notes": "P02 workslices composed. P02-S01 (#5) and P02-S02 (#6) are OPEN with no comments and no closure reason. P02-S02 depends on P02-S01. Complete fetch of issues #1–#6 and their comments. No other issues exist. P00 and P01 stay CLOSED COMPLETED. P03–P05 remain unmapped and unplanned.",
   "anomalies": {
     "missing_mappings": [],
     "closures_lacking_evidence": [],
@@ -88,11 +88,38 @@
     {
       "id": "P02",
       "milestone": "M0",
-      "mapped": false,
+      "mapped": true,
       "complete": false,
-      "unplanned": true,
-      "required_slices": [],
-      "slices": []
+      "unplanned": false,
+      "required_slices": ["P02-S01", "P02-S02"],
+      "slices": [
+        {
+          "id": "P02-S01",
+          "issue": 5,
+          "url": "https://github.com/ndx-au/file-based-issues/issues/5",
+          "title": "[P02-S01] Delete a stale archive temp file under the board lock",
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T08:12:00Z",
+          "depends_on": [],
+          "comments": 0,
+          "verification": null,
+          "blocking": null
+        },
+        {
+          "id": "P02-S02",
+          "issue": 6,
+          "url": "https://github.com/ndx-au/file-based-issues/issues/6",
+          "title": "[P02-S02] --list exits 0 after a stale archive temp and still rejects notes.txt",
+          "state": "OPEN",
+          "state_reason": null,
+          "updated_at": "2026-12-01T08:11:54Z",
+          "depends_on": ["P02-S01"],
+          "comments": 0,
+          "verification": null,
+          "blocking": null
+        }
+      ]
     },
     {
       "id": "P03",

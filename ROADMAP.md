@@ -67,7 +67,12 @@ An adopter reading the copied files sees the non-goals and an acceptance section
 - **Milestone and entry conditions** — M0. Depends on P01 because both change archive scanning in `.issues/do.py`.
 - **Outcome and scope** — A leftover `_archive/.YYYY-MM.bz2.tmp` is scratch. With the shipped rolling options, `--list` still prints live issues and exits 0. The command may delete that scratch file while it holds the board lock. Any other unexpected name under `_archive/` still fails the command. Covers the audit's temp-file finding.
 - **Exit gates** — Reproduce today's failure first: with rolling archive enabled, a junk temp name currently makes `--list` exit 1 with `bad archive name`. After the change, that invocation exits 0 and the temp file is gone. **Known-bad control:** `_archive/notes.txt` still makes `--list` exit 1 with `bad archive name`, so scratch cleanup does not ignore every unexpected file.
-- **Workslice mappings** — Unmapped. Compose at phase entry.
+- **Workslice mappings** — composed 2026-12-01. P02-S02 depends on P02-S01. No cycles. P01 is already closed on origin/main and is not an open blocker.
+
+| ID | Outcome | Depends on | Issue |
+| --- | --- | --- | --- |
+| P02-S01 | A locked command deletes `_archive/.YYYY-MM.bz2.tmp` scratch files and still rejects every other unexpected archive name | — | [#5](https://github.com/ndx-au/file-based-issues/issues/5) |
+| P02-S02 | With the shipped rolling options, `--list` exits 0 and the temp file is gone; `_archive/notes.txt` still exits 1 | P02-S01 | [#6](https://github.com/ndx-au/file-based-issues/issues/6) |
 
 ### P03 — Multi-bundle restore is all-or-nothing
 
