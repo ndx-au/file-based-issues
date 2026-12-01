@@ -860,6 +860,80 @@ class IssueBoardTests(unittest.TestCase):
             ready.stderr,
         )
 
+    def test_ready_exit_gate_and_known_bad_move(self):
+        board, run = self._copied_board()
+        for spec, title in (
+            ("backlog/open-work", "Open work"),
+            ("backlog/waiting-work", "Waiting work"),
+            ("backlog/archive-work", "Archive work"),
+            ("backlog/parked-work", "Parked work"),
+            ("doing/other", "Other"),
+            ("done/finished-work", "Finished work"),
+        ):
+            result = run("--new", spec, "--title", title)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self._set_blocked_by(board / "backlog" / "waiting-work.md", ["other"])
+        self._set_blocked_by(board / "backlog" / "archive-work.md", ["parked-work"])
+        checked = run("--check")
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+        archived = run("--archive", "parked-work")
+        self.assertEqual(archived.returncode, 0, archived.stderr)
+        self.assertFalse((board / "backlog" / "parked-work.md").exists())
+        hidden = run("--ready")
+        self.assertEqual(hidden.returncode, 0, hidden.stderr)
+        self.assertEqual(
+            hidden.stdout,
+            "backlog/archive-work\nbacklog/open-work\ndoing/other\n",
+        )
+        self.assertNotIn("waiting-work", hidden.stdout)
+        self.assertNotIn("finished-work", hidden.stdout)
+        moved_done = run("--move", "other", "done")
+        self.assertEqual(moved_done.returncode, 0, moved_done.stderr)
+        self.assertEqual(moved_done.stdout, "done/other.md\n")
+        shown = run("--ready")
+        self.assertEqual(shown.returncode, 0, shown.stderr)
+        self.assertEqual(
+            shown.stdout,
+            "backlog/archive-work\nbacklog/open-work\nbacklog/waiting-work\n",
+        )
+        self.assertNotIn("doing/other", shown.stdout)
+        self.assertNotIn("done/other", shown.stdout)
+        self.assertNotEqual(shown.stdout, hidden.stdout)
+        moved_doing = run("--move", "other", "doing")
+        self.assertEqual(moved_doing.returncode, 0, moved_doing.stderr)
+        self.assertEqual(moved_doing.stdout, "doing/other.md\n")
+        hidden_again = run("--ready")
+        self.assertEqual(hidden_again.returncode, 0, hidden_again.stderr)
+        self.assertEqual(
+            hidden_again.stdout,
+            "backlog/archive-work\nbacklog/open-work\ndoing/other\n",
+        )
+        self.assertNotIn("waiting-work", hidden_again.stdout)
+        self.assertNotEqual(hidden_again.stdout, shown.stdout)
+
+        empty_board, empty_run = self._copied_board()
+        only_done = empty_run("--new", "done/finished-only", "--title", "Finished only")
+        self.assertEqual(only_done.returncode, 0, only_done.stderr)
+        empty = empty_run("--ready")
+        self.assertEqual(empty.returncode, 0, empty.stderr)
+        self.assertEqual(empty.stdout, "")
+        self.assertEqual(empty.stderr, "")
+
+        bad_board, bad_run = self._copied_board()
+        bad_created = bad_run("--new", "backlog/bad-wait", "--title", "Bad wait")
+        self.assertEqual(bad_created.returncode, 0, bad_created.stderr)
+        self._set_blocked_by(bad_board / "backlog" / "bad-wait.md", ["missing-issue"])
+        bad_check = bad_run("--check")
+        bad_ready = bad_run("--ready")
+        self.assertEqual(bad_check.returncode, 1)
+        self.assertEqual(bad_ready.returncode, 1)
+        self.assertEqual(bad_ready.stdout, "")
+        self.assertEqual(bad_ready.stderr, bad_check.stderr)
+        self.assertIn(
+            "blocked_by is not on the board: missing-issue in backlog/bad-wait.md",
+            bad_ready.stderr,
+        )
+
     def test_ready_rolling_notice_stays_on_stderr(self):
         board, run = self._copied_board()
         options = json.loads((board / "options.json").read_text(encoding="utf-8"))
