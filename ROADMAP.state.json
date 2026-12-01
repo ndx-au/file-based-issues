@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "repository": "ndx-au/file-based-issues",
+  "default_branch": "main",
+  "roadmap_path": "ROADMAP.md",
+  "roadmap_sha256": "63788b2a51e82644d051748103fa8efed8e23b2b7a685ca4c5073f42d0d165c6",
+  "reconciled_at": "2026-12-01T07:24:33Z",
+  "fetch_complete": true,
+  "notes": "Complete GraphQL fetch of both mapped issues after closing them. stateReason is COMPLETED. Each issue has one ndx-agent verification comment. P01–P05 remain unmapped and unplanned. No predecessor phase applied to P00.",
+  "anomalies": {
+    "missing_mappings": [],
+    "closures_lacking_evidence": [],
+    "closures_not_planned": []
+  },
+  "phases": [
+    {
+      "id": "P00",
+      "milestone": "M0",
+      "mapped": true,
+      "complete": true,
+      "unplanned": false,
+      "required_slices": ["P00-S01", "P00-S02"],
+      "slices": [
+        {
+          "id": "P00-S01",
+          "issue": 1,
+          "url": "https://github.com/ndx-au/file-based-issues/issues/1",
+          "title": "[P00-S01] Add the push and pull-request unittest workflow",
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T07:24:14Z",
+          "depends_on": [],
+          "comments": 1,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/1#issuecomment-7304012390",
+          "blocking": null
+        },
+        {
+          "id": "P00-S02",
+          "issue": 2,
+          "url": "https://github.com/ndx-au/file-based-issues/issues/2",
+          "title": "[P00-S02] Record the green 3.9 and 3.13 run and the failing-test control",
+          "state": "CLOSED",
+          "state_reason": "COMPLETED",
+          "updated_at": "2026-12-01T07:24:16Z",
+          "depends_on": ["P00-S01"],
+          "comments": 1,
+          "verification": "https://github.com/ndx-au/file-based-issues/issues/2#issuecomment-7304013029",
+          "blocking": null
+        }
+      ]
+    },
+    {
+      "id": "P01",
+      "milestone": "M0",
+      "mapped": false,
+      "complete": false,
+      "unplanned": true,
+      "required_slices": [],
+      "slices": []
+    },
+    {
+      "id": "P02",
+      "milestone": "M0",
+      "mapped": false,
+      "complete": false,
+      "unplanned": true,
+      "required_slices": [],
+      "slices": []
+    },
+    {
+      "id": "P03",
+      "milestone": "M0",
+      "mapped": false,
+      "complete": false,
+      "unplanned": true,
+      "required_slices": [],
+      "slices": []
+    },
+    {
+      "id": "P04",
+      "milestone": "M1",
+      "mapped": false,
+      "complete": false,
+      "unplanned": true,
+      "required_slices": [],
+      "slices": []
+    },
+    {
+      "id": "P05",
+      "milestone": "M1",
+      "mapped": false,
+      "complete": false,
+      "unplanned": true,
+      "required_slices": [],
+      "slices": []
+    }
+  ]
+}
