@@ -494,6 +494,52 @@ class IssueBoardTests(unittest.TestCase):
         self.assertEqual(members["capped-item"], ("done", b"x"))
         self.assertLess(len(members["capped-item"][1]), 1048576)
 
+    def test_check_and_list_reject_oversized_archive_member(self):
+        board_tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(board_tmp.cleanup)
+        board = Path(board_tmp.name) / ".issues"
+        shutil.copytree(REPO / ".issues", board, ignore=shutil.ignore_patterns("__pycache__"))
+        script = board / "do.py"
+
+        def run(*args):
+            return subprocess.run(
+                [sys.executable, str(script), *args],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        created = run("--new", "done/tiny-item", "--title", "Tiny")
+        self.assertEqual(created.returncode, 0, created.stderr)
+        archived = run("--archive", "tiny-item")
+        self.assertEqual(archived.returncode, 0, archived.stderr)
+        bundles = list((board / "_archive").glob("*.bz2"))
+        self.assertEqual(len(bundles), 1)
+        bundle = bundles[0]
+        label = f"_archive/{bundle.name}"
+        self.assertLess(bundle.stat().st_size, 4096)
+
+        checked = run("--check")
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+        self.assertEqual(checked.stdout, "")
+        self.assertNotIn("exceeds 1048576 bytes", checked.stderr)
+
+        blob = _declared_size_archive(1048577, name="done/tiny-item.md")
+        self.assertLess(len(blob), 4096)
+        bundle.write_bytes(blob)
+
+        checked = run("--check")
+        self.assertEqual(checked.returncode, 1)
+        self.assertIn(label, checked.stderr)
+        self.assertIn("exceeds 1048576 bytes", checked.stderr)
+        self.assertEqual(checked.stdout, "")
+
+        listed = run("--list")
+        self.assertEqual(listed.returncode, 1)
+        self.assertIn(label, listed.stderr)
+        self.assertIn("exceeds 1048576 bytes", listed.stderr)
+        self.assertEqual(listed.stdout, "")
+
 
 if __name__ == "__main__":
     unittest.main()
