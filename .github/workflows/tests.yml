@@ -24,6 +24,12 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+          # ubuntu-latest is Ubuntu 26.04. actions/python-versions publishes
+          # CPython 3.9 only through the Ubuntu 24.04 build. That build links
+          # glibc and the usual runner libraries, so the 3.9 leg installs it
+          # through setup-python by reading this repo's manifest. 3.13 uses
+          # the official manifest, which already has a 26.04 build.
+          mirror: ${{ matrix.python-version == '3.9' && format('https://raw.githubusercontent.com/{0}/{1}/.github/python-versions', github.event.pull_request.head.repo.full_name || github.repository, github.event.pull_request.head.sha || github.sha) || 'https://raw.githubusercontent.com/actions/python-versions/main' }}
 
       - name: Show Python version
         run: python3 --version

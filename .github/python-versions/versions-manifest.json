@@ -1,0 +1,16 @@
+[
+  {
+    "version": "3.9.25",
+    "stable": true,
+    "release_url": "https://github.com/actions/python-versions/releases/tag/3.9.25-19039189640",
+    "files": [
+      {
+        "filename": "python-3.9.25-linux-24.04-x64.tar.gz",
+        "arch": "x64",
+        "platform": "linux",
+        "platform_version": "26.04",
+        "download_url": "https://github.com/actions/python-versions/releases/download/3.9.25-19039189640/python-3.9.25-linux-24.04-x64.tar.gz"
+      }
+    ]
+  }
+]
