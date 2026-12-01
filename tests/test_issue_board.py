@@ -88,8 +88,17 @@ class IssueBoardTests(unittest.TestCase):
         self.assertIn("updated: 2026-11-09T12:42:00Z\n", text)
         self.assertIn('# Say "hello"\n', text)
         self.assertIn("## Outcome\n", text)
+        self.assertIn("## Acceptance criteria\n", text)
         self.assertIn("- 2026-11-09T12:42:00Z created\n", text)
         self.assertEqual(do.check_board(self.root), [])
+
+    def test_new_cli_copies_acceptance_criteria(self):
+        board, run = self._copied_board()
+        created = run("--new", "inbox/example-issue", "--title", "Example")
+        self.assertEqual(created.returncode, 0, created.stderr)
+        self.assertEqual(created.stdout, "inbox/example-issue.md\n")
+        text = (board / "inbox" / "example-issue.md").read_text(encoding="utf-8")
+        self.assertIn("## Acceptance criteria\n", text)
 
     def test_collision_across_stages(self):
         do.create_issue(self.root, "doing/story-schema", "Tighten the story schema")

@@ -55,9 +55,10 @@ blocked_by:
 
 ## Issue body
 
-The template starts with two sections:
+The template starts with three sections:
 
 - **Outcome** — what is true when the issue is finished.
+- **Acceptance criteria** — what a check can show when that outcome holds.
 - **Notes** — a dated log. Append lines of the form `- 2026-11-09T12:42:00Z what changed`.
 
 Add further sections when they help. Keep related files elsewhere in the repository and link them by path. The status folder stays one Markdown file per issue, plus `.keep` while the folder is empty.
